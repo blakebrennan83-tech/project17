@@ -1,0 +1,21 @@
+# Secrets
+.env
+
+# Model weights — never commit these
+*.gguf
+*.onnx
+*.pt
+*.safetensors
+models/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.uv/
+
+# Node
+node_modules/
+
+# OS / editor
+.DS_Store

@@ -1,0 +1,11 @@
+# LiveKit server config. API keys are NOT set here — they come from the
+# LIVEKIT_KEYS environment variable (see docker-compose.yml / .env).
+port: 7880
+rtc:
+  tcp_port: 7881
+  # Single UDP mux port instead of the default 50000-60000 range, so only
+  # one UDP port needs to be exposed for local dev.
+  udp_port: 7882
+  use_external_ip: false
+logging:
+  level: info
