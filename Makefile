@@ -1,7 +1,7 @@
 SHELL := /bin/bash
 COMPOSE ?= docker compose
 
-.PHONY: up down health logs env
+.PHONY: up down health logs env agent agent-console agent-test
 
 ## Create .env with freshly generated LiveKit credentials (no-op if it exists).
 env:
@@ -47,3 +47,22 @@ health:
 ## Tail logs from all services.
 logs:
 	$(COMPOSE) logs -f
+
+## Run the echo agent worker (connects to LiveKit from .env).
+agent: env
+	@set -a; source .env; set +a; \
+	cd agent && uv run python -m echo_agent.worker dev
+
+## Talk to the echo agent from this terminal — no browser or LiveKit needed.
+agent-console: env
+	@set -a; source .env; set +a; \
+	cd agent && uv run python -m echo_agent.worker console
+
+## Pipe a wav through the full pipeline and print stage timings.
+## Usage: make agent-test FILE=path/to/audio.wav
+agent-test: env
+	@if [ -z "$(FILE)" ]; then \
+		echo "Usage: make agent-test FILE=path/to/audio.wav"; exit 2; \
+	fi
+	@set -a; source .env; set +a; \
+	cd agent && uv run python -m echo_agent.harness "$(abspath $(FILE))"
